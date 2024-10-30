@@ -4,9 +4,10 @@ import AxiosRequestIntrceptorConfigCallback from './AxiosRequestIntrceptorConfig
 import appConfig from '@/configs/app.config'
 import type { AxiosError } from 'axios'
 
+const baseURL: string = import.meta.env.VITE_API_URL;
 const AxiosBase = axios.create({
     timeout: 60000,
-    baseURL: appConfig.apiPrefix,
+    baseURL: baseURL+appConfig.apiPrefix,
 })
 
 AxiosBase.interceptors.request.use(

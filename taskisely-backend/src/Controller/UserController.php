@@ -27,11 +27,14 @@ class UserController extends AbstractController
 
             $plaintextPassword = $data['password'];
             $hashedPassword = $passwordHasher->hashPassword($user, $plaintextPassword);
-            $user->setEmail($data['email']);
+            $email = $data['email'];
+            $username = substr($email, 0, strpos($email, '@'));
+            $user->setEmail($email);
             $user->setPassword($hashedPassword);
             $user->setRoles(['ROLE_USER']);
             $user->setFirstName($data['firstName']);
             $user->setLastName($data['lastName']);
+            $user->setUsername($username);
             $user->setCreatedAt(new \DateTimeImmutable('now'));
             $user->setUpdatedAt(new \DateTimeImmutable('now'));
             $user->setActive(true);

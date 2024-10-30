@@ -1,16 +1,20 @@
+import DateTimepicker from "@/components/ui/DatePicker/DateTimepicker";
+
 export type SignInCredential = {
-    email: string
+    username: string
     password: string
 }
 
 export type SignInResponse = {
     token: string
-    user: {
-        userId: string
-        userName: string
-        authority: string[]
-        avatar: string
-        email: string
+    data: {
+        userId: string,
+        roles: string[]
+        username: string,
+        email: string,
+        firstName: string,
+        lastName: string,
+        createdAt: Date
     }
 }
 
@@ -38,11 +42,13 @@ export type AuthResult = Promise<{
 }>
 
 export type User = {
-    userId?: string | null
-    avatar?: string | null
-    userName?: string | null
-    email?: string | null
-    authority?: string[]
+    userId?: string | null,
+    roles?: string[] | null,
+    username?: string | null,
+    email?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    createdAt?: Date | null
 }
 
 export type Token = {
