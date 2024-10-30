@@ -19,12 +19,12 @@ interface SignInFormProps extends CommonProps {
 }
 
 type SignInFormSchema = {
-    email: string
+    username: string
     password: string
 }
 
 const validationSchema: ZodType<SignInFormSchema> = z.object({
-    email: z
+    username: z
         .string({ required_error: 'Please enter your email' })
         .min(1, { message: 'Please enter your email' }),
     password: z
@@ -42,22 +42,18 @@ const SignInForm = (props: SignInFormProps) => {
         formState: { errors },
         control,
     } = useForm<SignInFormSchema>({
-        defaultValues: {
-            email: 'admin-01@ecme.com',
-            password: '123Qwe',
-        },
         resolver: zodResolver(validationSchema),
     })
 
     const { signIn } = useAuth()
 
     const onSignIn = async (values: SignInFormSchema) => {
-        const { email, password } = values
+        const { username, password } = values
 
         if (!disableSubmit) {
             setSubmitting(true)
 
-            const result = await signIn({ email, password })
+            const result = await signIn({ username, password })
 
             if (result?.status === 'failed') {
                 setMessage?.(result.message)
@@ -72,16 +68,16 @@ const SignInForm = (props: SignInFormProps) => {
             <Form onSubmit={handleSubmit(onSignIn)}>
                 <FormItem
                     label="Email"
-                    invalid={Boolean(errors.email)}
-                    errorMessage={errors.email?.message}
+                    invalid={Boolean(errors.username)}
+                    errorMessage={errors.username?.message}
                 >
                     <Controller
-                        name="email"
+                        name="username"
                         control={control}
                         render={({ field }) => (
                             <Input
                                 type="email"
-                                placeholder="Email"
+                                placeholder="Enter your email address"
                                 autoComplete="off"
                                 {...field}
                             />
@@ -104,7 +100,7 @@ const SignInForm = (props: SignInFormProps) => {
                         render={({ field }) => (
                             <PasswordInput
                                 type="text"
-                                placeholder="Password"
+                                placeholder="Enter your password"
                                 autoComplete="off"
                                 {...field}
                             />
