@@ -15,25 +15,23 @@ interface SignUpFormProps extends CommonProps {
 }
 
 type SignUpFormSchema = {
-    userName: string
+    firstName: string
+    lastName: string
     password: string
     email: string
-    confirmPassword: string
 }
 
 const validationSchema: ZodType<SignUpFormSchema> = z
     .object({
         email: z.string({ required_error: 'Please enter your email' }),
-        userName: z.string({ required_error: 'Please enter your name' }),
+        firstName: z.string({ required_error: 'Please enter your first name' }),
+        lastName: z.string({ required_error: 'Please enter your first name' }),
         password: z.string({ required_error: 'Password Required' }),
-        confirmPassword: z.string({
-            required_error: 'Confirm Password Required',
-        }),
     })
-    .refine((data) => data.password === data.confirmPassword, {
+/*    .refine((data) => data.password === data.confirmPassword, {
         message: 'Password not match',
         path: ['confirmPassword'],
-    })
+    })*/
 
 const SignUpForm = (props: SignUpFormProps) => {
     const { disableSubmit = false, className, setMessage } = props
@@ -51,11 +49,11 @@ const SignUpForm = (props: SignUpFormProps) => {
     })
 
     const onSignUp = async (values: SignUpFormSchema) => {
-        const { userName, password, email } = values
+        const { firstName, lastName, password, email } = values
 
         if (!disableSubmit) {
             setSubmitting(true)
-            const result = await signUp({ userName, password, email })
+            const result = await signUp({ firstName, lastName, password, email })
 
             if (result?.status === 'failed') {
                 setMessage?.(result.message)
@@ -69,17 +67,35 @@ const SignUpForm = (props: SignUpFormProps) => {
         <div className={className}>
             <Form onSubmit={handleSubmit(onSignUp)}>
                 <FormItem
-                    label="User name"
-                    invalid={Boolean(errors.userName)}
-                    errorMessage={errors.userName?.message}
+                    label="First name"
+                    invalid={Boolean(errors.firstName)}
+                    errorMessage={errors.firstName?.message}
                 >
                     <Controller
-                        name="userName"
+                        name="firstName"
                         control={control}
                         render={({ field }) => (
                             <Input
                                 type="text"
-                                placeholder="User Name"
+                                placeholder="Enter your first name"
+                                autoComplete="off"
+                                {...field}
+                            />
+                        )}
+                    />
+                </FormItem>
+                <FormItem
+                    label="Last name"
+                    invalid={Boolean(errors.lastName)}
+                    errorMessage={errors.lastName?.message}
+                >
+                    <Controller
+                        name="lastName"
+                        control={control}
+                        render={({ field }) => (
+                            <Input
+                                type="text"
+                                placeholder="Enter your last name"
                                 autoComplete="off"
                                 {...field}
                             />
@@ -97,7 +113,7 @@ const SignUpForm = (props: SignUpFormProps) => {
                         render={({ field }) => (
                             <Input
                                 type="email"
-                                placeholder="Email"
+                                placeholder="Enter your email address"
                                 autoComplete="off"
                                 {...field}
                             />
@@ -117,24 +133,6 @@ const SignUpForm = (props: SignUpFormProps) => {
                                 type="password"
                                 autoComplete="off"
                                 placeholder="Password"
-                                {...field}
-                            />
-                        )}
-                    />
-                </FormItem>
-                <FormItem
-                    label="Confirm Password"
-                    invalid={Boolean(errors.confirmPassword)}
-                    errorMessage={errors.confirmPassword?.message}
-                >
-                    <Controller
-                        name="confirmPassword"
-                        control={control}
-                        render={({ field }) => (
-                            <Input
-                                type="password"
-                                autoComplete="off"
-                                placeholder="Confirm Password"
                                 {...field}
                             />
                         )}

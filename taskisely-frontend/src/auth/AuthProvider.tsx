@@ -105,8 +105,11 @@ function AuthProvider({ children }: AuthProviderProps) {
         try {
             const resp = await apiSignUp(values)
             if (resp) {
-                handleSignIn({ accessToken: resp.token }, resp.data)
-                redirect()
+                const signInResponse = await apiSignIn({username: values.email, password: values.password })
+                if (signInResponse) {
+                    handleSignIn({ accessToken: signInResponse.token }, signInResponse.data)
+                    redirect()
+                }
                 return {
                     status: 'success',
                     message: '',

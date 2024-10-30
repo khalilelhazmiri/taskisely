@@ -1,5 +1,3 @@
-import DateTimepicker from "@/components/ui/DatePicker/DateTimepicker";
-
 export type SignInCredential = {
     username: string
     password: string
@@ -21,8 +19,9 @@ export type SignInResponse = {
 export type SignUpResponse = SignInResponse
 
 export type SignUpCredential = {
-    userName: string
-    email: string
+    firstName: string,
+    lastName: string,
+    email: string,
     password: string
 }
 
