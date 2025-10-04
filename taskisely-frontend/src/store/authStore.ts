@@ -36,10 +36,10 @@ const initialState: AuthState = {
         signedIn: false,
     },
     user: {
-        avatar: '',
-        userName: '',
+        // avatar: '',
+        username: '',
         email: '',
-        authority: [],
+        roles: [],
     },
 }
 

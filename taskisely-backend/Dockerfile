@@ -1,46 +1,45 @@
-# Étape 1 : Utiliser l'image PHP 8.2 avec FPM
-FROM php:8.2-fpm-alpine
+FROM php:8.2-fpm
 
-# Étape 2 : Installer les dépendances système
-RUN apk update && apk add --no-cache \
-    bash \
-    icu-dev \
-    libzip-dev \
-    oniguruma-dev \
+# Install system dependencies
+RUN apt-get update && apt-get install -y \
     git \
     curl \
+    libpng-dev \
+    libonig-dev \
+    libxml2-dev \
     zip \
     unzip \
-    openssl
+    openssl \
+    default-mysql-client
 
-# Étape 3 : Installer les extensions PHP requises
-RUN docker-php-ext-install \
-    intl \
-    mbstring \
-    opcache \
-    pdo_mysql \
-    zip
+# Clear cache
+RUN apt-get clean && rm -rf /var/lib/apt/lists/*
 
-# Étape 4 : Installer Composer
-RUN curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
+# Install PHP extensions
+RUN docker-php-ext-install pdo_mysql mbstring exif pcntl bcmath gd
 
-# **Nouvelle Étape** : Autoriser l'exécution des plugins en tant que root
-ENV COMPOSER_ALLOW_SUPERUSER=1
+# Get latest Composer
+COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 
-# Étape 5 : Configurer le dossier de travail
+# Set working directory
 WORKDIR /var/www/html
 
-# Étape 6 : Copier les fichiers du projet
-COPY . .
+# Copy entrypoint script
+COPY docker-entrypoint.sh /usr/local/bin/
+RUN chmod +x /usr/local/bin/docker-entrypoint.sh
 
-# Étape 7 : Installer les dépendances PHP
-RUN composer install --no-interaction --optimize-autoloader
+# Copy application
+COPY --chown=www-data:www-data . /var/www/html
 
-# Étape 8 : Ajuster les permissions
-RUN chown -R www-data:www-data /var/www/html
+# Set permissions
+RUN mkdir -p var/cache var/log config/jwt && \
+    chown -R www-data:www-data var config/jwt
 
-# Étape 9 : Exposer le port (facultatif)
+# Expose port 9000
 EXPOSE 9000
 
-# Étape 10 : Démarrer PHP-FPM
+# Set entrypoint
+ENTRYPOINT ["docker-entrypoint.sh"]
+
+# Start php-fpm
 CMD ["php-fpm"]
