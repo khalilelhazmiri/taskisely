@@ -1,0 +1,9 @@
+# IDEs and OS files
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
+
+# local Claude Code launch configuration
+.claude/
