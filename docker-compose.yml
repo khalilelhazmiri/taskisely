@@ -1,0 +1,42 @@
+# Full stack in one command:  docker compose up --build
+# then open http://localhost:8080 and log in with demo@taskisely.dev / demo1234
+services:
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: taskisely
+      MYSQL_USER: taskisely
+      MYSQL_PASSWORD: taskisely
+      MYSQL_ROOT_PASSWORD: root
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ['CMD', 'mysqladmin', 'ping', '-h', '127.0.0.1', '-uroot', '-proot']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  api:
+    build: ./backend
+    environment:
+      DATABASE_URL: mysql://taskisely:taskisely@db:3306/taskisely?serverVersion=8.0.32&charset=utf8mb4
+      APP_SECRET: ${APP_SECRET:-change-me-in-production-0123456789}
+      JWT_PASSPHRASE: ${JWT_PASSPHRASE:-change-me-in-production}
+      DEFAULT_URI: http://localhost:${WEB_PORT:-8080}
+      SEED_DEMO: ${SEED_DEMO:-1}
+    volumes:
+      - jwt_keys:/var/www/html/config/jwt
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build: ./frontend
+    ports:
+      - '${WEB_PORT:-8080}:80'
+    depends_on:
+      - api
+
+volumes:
+  db_data:
+  jwt_keys:
