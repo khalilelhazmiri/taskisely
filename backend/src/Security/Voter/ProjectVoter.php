@@ -1,0 +1,37 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Security\Voter;
+
+use App\Entity\Project;
+use App\Entity\User;
+use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
+use Symfony\Component\Security\Core\Authorization\Voter\Vote;
+use Symfony\Component\Security\Core\Authorization\Voter\Voter;
+
+/**
+ * @extends Voter<string, Project>
+ */
+final class ProjectVoter extends Voter
+{
+    public const VIEW = 'PROJECT_VIEW';
+    public const EDIT = 'PROJECT_EDIT';
+    public const DELETE = 'PROJECT_DELETE';
+
+    protected function supports(string $attribute, mixed $subject): bool
+    {
+        return \in_array($attribute, [self::VIEW, self::EDIT, self::DELETE], true) && $subject instanceof Project;
+    }
+
+    protected function voteOnAttribute(string $attribute, mixed $subject, TokenInterface $token, ?Vote $vote = null): bool
+    {
+        $user = $token->getUser();
+        if (!$user instanceof User) {
+            return false;
+        }
+
+        // Projects are private to their owner (for now — this is where sharing would plug in).
+        return $subject->getOwner()?->getId() === $user->getId();
+    }
+}
