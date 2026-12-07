@@ -51,7 +51,8 @@ Requirements: PHP 8.2+ with `intl`, `pdo_mysql` and `openssl`, Composer, Node.js
 cd backend
 composer install
 
-# .env.local (not committed): your DB URL and a passphrase for the JWT keys
+# .env.local (not committed): your secrets and, if needed, your DB URL
+echo "APP_SECRET=$(php -r 'echo bin2hex(random_bytes(16));')" >> .env.local
 echo 'JWT_PASSPHRASE=some-long-random-string' >> .env.local
 # echo 'DATABASE_URL="mysql://root:@127.0.0.1:3306/taskisely_db?serverVersion=8.0.32&charset=utf8mb4"' >> .env.local
 
